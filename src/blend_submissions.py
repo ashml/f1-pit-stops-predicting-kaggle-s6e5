@@ -57,7 +57,7 @@ def blend_submissions(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Blend Kaggle submission files.")
     parser.add_argument("--config", help="JSON config with weights and method.")
-    parser.add_argument("--output", default="submission_blend.csv")
+    parser.add_argument("--output", default="final_rank_blend.csv")
     parser.add_argument("--method", choices=["rank_average", "weighted_average"])
     parser.add_argument("--paths", nargs="+")
     parser.add_argument("--weights", nargs="+", type=float)

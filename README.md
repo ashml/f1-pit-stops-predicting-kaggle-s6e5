@@ -62,15 +62,27 @@ checkpoints and local notebook outputs are excluded from git.
 
 ## Solution Overview
 
-The final solution evolved through four stages.
+The final solution evolved through two private notebook pipelines plus a
+careful final blending stage.
 
-### 1. Baseline
+### 1. Primary OOF Stacking Ensemble
 
-I started with a CatBoost baseline because the data contains a mix of numeric
-lap telemetry and categorical race context. CatBoost was a strong first model
-and provided a stable benchmark for further iteration.
+This was the main modeling notebook and the base of the final solution. It was
+the most detailed and best validated pipeline, so it received the dominant
+weight in the final blend.
 
-### 2. Feature Engineering
+The notebook implemented a full competition workflow:
+
+- exploratory analysis of tyre life, race progress, lap time deltas, compound
+  and stint behaviour;
+- domain feature engineering around tyre degradation, race phase, lap timing and
+  position pressure;
+- consistent categorical encoding across train and test;
+- Optuna tuning for LightGBM;
+- 5-fold stratified OOF training for CatBoost, LightGBM and XGBoost;
+- comparison of logistic stacking vs. a simple OOF-weighted average;
+- feature importance review and calibration checks;
+- generation of the primary private submission.
 
 The feature set was built around how real pit-stop decisions happen:
 
@@ -85,18 +97,6 @@ The feature set was built around how real pit-stop decisions happen:
 These features helped the models capture strategic windows, tyre wear patterns
 and situations where track position made a stop more or less likely.
 
-### 3. Heterogeneous Ensemble
-
-The model stack combined three gradient boosting families:
-
-- CatBoost;
-- LightGBM;
-- XGBoost.
-
-Each model produced out-of-fold predictions. Those OOF predictions were then
-used as inputs to a logistic regression meta-model. A simple weighted average
-was also tested as a control.
-
 Best local OOF summary from the final notebook:
 
 | Model | OOF AUC |
@@ -110,7 +110,41 @@ Best local OOF summary from the final notebook:
 The logistic stack was selected because it was slightly stronger than the
 weighted average on cross-validation.
 
-### 4. Leaderboard-Aware Blending
+### 2. Temporal CatBoost GroupCV Pipeline
+
+The second notebook was intentionally different. It used CatBoost as the single
+model family, but focused on sequential race context and grouped validation.
+
+Its main additions were:
+
+- train/test merge before feature engineering;
+- sorting by `Race`, `Year`, `Driver` and `LapNumber`;
+- lag features for previous lap values;
+- first differences and second lags;
+- rolling 3-lap and 5-lap means;
+- rolling 3-lap standard deviations;
+- stint progress and current stint length;
+- count encoding for driver, race and compound;
+- `GroupKFold` validation by race-year groups.
+
+This pipeline was weaker as a standalone model, with local OOF ROC AUC around
+0.93144, but it created a different error profile. That made it useful as a
+small corrective component in the final rank blend.
+
+### 3. Public Blend and TabFM Diversity
+
+In addition to my two private pipelines, I compared and used two external
+sources:
+
+- a public baseline blend built from strong open submissions and baseline model
+  outputs;
+- a strong open TabFM-based solution.
+
+These were not treated as equal replacements for the primary private model.
+Their role was diversification: small rank-level corrections where the main OOF
+stack could be overconfident or locally overfit.
+
+### 4. Leaderboard-Aware Rank Blending
 
 The most delicate part was the final blend. Several public high-scoring
 submissions had similar leaderboard scores but different probability scales.
@@ -126,15 +160,17 @@ I compared submissions with:
 
 The final submission used a conservative rank blend:
 
-| Submission source | Weight |
-|---|---:|
-| `submission_claude.csv` | 0.970 |
-| `submission_blend.csv` | 0.025 |
-| `submission_chatgpt.csv` | 0.002 |
-| `submission_954.csv` | 0.003 |
+| Portfolio source | Role | Weight |
+|---|---|---:|
+| `primary_oof_stack.csv` | Main private OOF stacking ensemble | 0.970 |
+| `public_baseline_blend.csv` | Open-solution and baseline-model blend | 0.025 |
+| `temporal_catboost_groupcv.csv` | Time-aware CatBoost GroupKFold pipeline | 0.002 |
+| `tabfm_public_solution.csv` | Strong open TabFM-based solution | 0.003 |
 
 This kept the private ensemble as the anchor while adding a small correction
-from diversified submissions.
+from diversified submissions. The key decision was to keep the primary OOF stack
+as the base prediction and use the other sources only to compensate residual
+ranking errors.
 
 ## Reproduce Locally
 
@@ -165,10 +201,10 @@ Analyze prediction diversity:
 
 ```bash
 python src/analyze_submissions.py \
-  submission_claude.csv \
-  submission_blend.csv \
-  submission_chatgpt.csv \
-  submission_954.csv
+  primary_oof_stack.csv \
+  public_baseline_blend.csv \
+  temporal_catboost_groupcv.csv \
+  tabfm_public_solution.csv
 ```
 
 Create the final rank blend:
@@ -178,6 +214,10 @@ python src/blend_submissions.py \
   --config configs/final_rank_blend.json \
   --output submissions/final_rank_blend.csv
 ```
+
+The blend config uses portfolio aliases for submission files. When reproducing
+locally, either save the notebook outputs under these neutral names or edit
+`configs/final_rank_blend.json` to point to your local filenames.
 
 ## Key Lessons
 
@@ -195,5 +235,7 @@ weighted average.
 
 ## Documentation
 
-See [docs/experiment_log.md](docs/experiment_log.md) for a fuller narrative of
-the experimentation process, difficulties and final decisions.
+See [docs/pipeline_notebooks.md](docs/pipeline_notebooks.md) for a detailed
+description of the two modeling notebooks, and
+[docs/experiment_log.md](docs/experiment_log.md) for the experimentation
+timeline, difficulties and final decisions.

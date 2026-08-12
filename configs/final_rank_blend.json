@@ -1,12 +1,12 @@
 {
-  "description": "Final conservative rank blend used after comparing public high-scoring submissions with the private model ensemble.",
+  "description": "Final conservative rank blend after comparing the private pipelines, a public baseline blend, and a strong TabFM public solution.",
   "target_column": "PitNextLap",
   "id_column": "id",
   "method": "rank_average",
   "weights": {
-    "submission_claude.csv": 0.970,
-    "submission_blend.csv": 0.025,
-    "submission_chatgpt.csv": 0.002,
-    "submission_954.csv": 0.003
+    "primary_oof_stack.csv": 0.970,
+    "public_baseline_blend.csv": 0.025,
+    "temporal_catboost_groupcv.csv": 0.002,
+    "tabfm_public_solution.csv": 0.003
   }
 }
