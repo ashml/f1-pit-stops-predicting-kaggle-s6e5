@@ -1,0 +1,15 @@
+<svg width="1200" height="360" viewBox="0 0 1200 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="360" fill="#0B0F14"/>
+  <rect y="278" width="1200" height="82" fill="#171D24"/>
+  <path d="M0 278H1200" stroke="#2D3946" stroke-width="2"/>
+  <path d="M64 300H1136" stroke="#A7B0BA" stroke-width="4" stroke-dasharray="32 32"/>
+  <path d="M88 74H520L608 162H264L222 205H742L660 286H88L162 212H48L140 119H92L88 74Z" fill="#E10600"/>
+  <path d="M763 78H1032C1102 78 1154 130 1154 201C1154 271 1102 320 1032 320H762C692 320 641 270 641 200C641 129 693 78 763 78Z" fill="#F7F9FC"/>
+  <path d="M786 132H1015C1052 132 1080 160 1080 200C1080 240 1052 266 1015 266H786C748 266 721 239 721 200C721 160 748 132 786 132Z" fill="#0B0F14"/>
+  <text x="86" y="116" fill="#FFFFFF" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="42" font-weight="800">F1 PIT STOP PREDICTION</text>
+  <text x="86" y="158" fill="#FFFFFF" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="23" font-weight="500">Kaggle Playground Series S6E5</text>
+  <text x="86" y="226" fill="#FFFFFF" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="30" font-weight="700">20th place finish</text>
+  <text x="86" y="260" fill="#DDE4EC" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18">Gradient boosted trees, OOF stacking, conservative rank blending</text>
+  <text x="770" y="194" fill="#FFFFFF" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="40" font-weight="800">ROC AUC</text>
+  <text x="770" y="232" fill="#A7B0BA" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="19">next-lap pit probability</text>
+</svg>

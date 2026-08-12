@@ -1,0 +1,39 @@
+# Kaggle data and generated predictions
+train.csv
+test.csv
+sample_submission.csv
+*.csv
+!configs/*.csv
+
+# Model artifacts and experiment checkpoints
+catboost_info/
+*.pkl
+*.joblib
+*.npy
+*.npz
+*.model
+*.cbm
+*.txt
+!requirements.txt
+!LICENSE
+
+# Notebooks and local outputs
+.ipynb_checkpoints/
+*.ipynb
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environments
+.env
+.venv/
+venv/
+env/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

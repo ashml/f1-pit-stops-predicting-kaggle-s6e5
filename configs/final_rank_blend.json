@@ -1,0 +1,12 @@
+{
+  "description": "Final conservative rank blend used after comparing public high-scoring submissions with the private model ensemble.",
+  "target_column": "PitNextLap",
+  "id_column": "id",
+  "method": "rank_average",
+  "weights": {
+    "submission_claude.csv": 0.970,
+    "submission_blend.csv": 0.025,
+    "submission_chatgpt.csv": 0.002,
+    "submission_954.csv": 0.003
+  }
+}
